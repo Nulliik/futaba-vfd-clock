@@ -9,6 +9,8 @@ void wifiTick();          // call from loop()
 void wifiReconnect();     // apply new SSID/password
 bool wifiApActive();
 String wifiStatusText();
+String wifiDropsText();   // drops in the last 24 h, "" if none
+String wifiDropReason();  // reason of the last of them in plain words
 // serial test commands
 void wifiDebugDrop();
 void wifiDebugScan();

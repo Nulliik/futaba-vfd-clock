@@ -135,8 +135,13 @@ static String clockText() {
 
 static String syncText() {
   if (!timeSynced) return "ожидание NTP";
-  uint32_t ago = (millis() - lastSyncMs) / 60000;
-  return String(ago) + " мин назад";
+  // the ESP8266 syncs once an hour; show when that was as a clock time
+  time_t at = time(nullptr) - (millis() - lastSyncMs) / 1000;
+  struct tm t;
+  localtime_r(&at, &t);
+  char buf[32];
+  snprintf(buf, sizeof(buf), "в %02d:%02d (раз в час)", t.tm_hour, t.tm_min);
+  return String(buf);
 }
 
 static String uptimeText() {
@@ -189,6 +194,8 @@ void updateSettings(sets::Updater& u) {
   u.update(H(st_time), clockText());
   u.update(H(st_sync), syncText());
   u.update(H(st_wifi), wifiStatusText());
+  u.update(H(st_drops), wifiDropsText());
+  u.update(H(st_dropwhy), wifiDropReason());
   u.update(H(st_weather), weatherStatus);
   u.update(H(w_status), weatherStatus);
   u.update(H(st_heap), (String)(String(ESP.getFreeHeap()) + " Б"));
@@ -357,8 +364,13 @@ void buildSettings(sets::Builder& b) {
   }
   if (b.beginGroup("Состояние")) {
     b.Label(H(st_time), "Время", clockText());
-    b.Label(H(st_sync), "NTP", syncText());
+    b.Label(H(st_sync), "Время синхр.", syncText());
     b.Label(H(st_wifi), "Wi-Fi", wifiStatusText());
+    String dropsText = wifiDropsText();
+    if (dropsText.length()) {
+      b.Label(H(st_drops), "Обрывы", dropsText);
+      b.Label(H(st_dropwhy), "Причина", wifiDropReason());
+    }
     if (weatherEnabled) b.Label(H(st_weather), "Погода", weatherStatus);
     b.Label(H(st_heap), "Свободно RAM", String(ESP.getFreeHeap()) + " Б");
     b.Label(H(st_uptime), "Аптайм", uptimeText());

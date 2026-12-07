@@ -38,6 +38,17 @@ static volatile uint32_t assocAt = 0;      // association done (DHCP may still b
 static volatile bool staAssoc = false;     // associated with the router (with or without an IP)
 static uint32_t outageUntil = 0;             // "wifi-outage" test: router pretends to be gone
 
+// the last few real drops (connected -> disconnected), for the status page
+struct DropEvent {
+  time_t at;          // wall clock, 0 if the time was not synced yet
+  uint32_t atMs;      // millis() at the drop
+  uint8_t reason;     // WiFiDisconnectReason
+  uint16_t secs;      // how long the clock was offline (0 = still offline)
+};
+static const uint8_t DROP_LOG = 5;
+static DropEvent drops[DROP_LOG];
+static uint32_t dropCount = 0;
+
 static const char* reasonText(uint8_t r) {
   switch (r) {
     case 0: return "";
@@ -235,7 +246,17 @@ void wifiTick() {
     apIdleSince = millis();
     retryWait = STA_RETRY_FIRST;
   }
+  if (connected && !wasConnected && dropCount) {
+    DropEvent& d = drops[(dropCount - 1) % DROP_LOG];
+    if (!d.secs) d.secs = max<uint32_t>(1, (millis() - d.atMs) / 1000);
+  }
   if (!connected && wasConnected) {
+    DropEvent& d = drops[dropCount % DROP_LOG];
+    d.atMs = millis();
+    d.at = timeSynced ? time(nullptr) : 0;
+    d.reason = lastReason;
+    d.secs = 0;
+    dropCount++;
     Serial.printf("Wi-Fi link lost (reason %u: %s)\n", lastReason, reasonText(lastReason));
     lostSince = millis();
     lastBegin = millis();   // give the SDK's own reconnect a chance first
@@ -322,10 +343,19 @@ bool wifiApActive() {
   return apActive;
 }
 
+static const char* signalWord(int rssi) {
+  if (rssi >= -55) return "отлично";
+  if (rssi >= -67) return "хорошо";
+  if (rssi >= -75) return "средне";
+  return "слабо";
+}
+
+// Short enough for a phone screen; drops have their own row (wifiDropsText).
 String wifiStatusText() {
   String s;
   if (staUp && WiFi.localIP().isSet()) {
-    s = WiFi.SSID() + ", " + WiFi.localIP().toString() + ", " + String(WiFi.RSSI()) + " dBm";
+    int rssi = WiFi.RSSI();
+    s = WiFi.SSID() + " · " + String(rssi) + " dBm · " + signalWord(rssi);
   } else if (wifiSsid.length()) {
     s = String("нет связи с ") + wifiSsid;
     const char* why = reasonText(lastReason);
@@ -333,7 +363,34 @@ String wifiStatusText() {
   } else {
     s = "сеть не задана";
   }
-  if (apActive) s += String(" | AP ") + WiFi.softAPIP().toString();
-  if (disconnects) s += String(" | обрывов: ") + disconnects;
+  if (apActive) s += String(" · точка доступа ") + WiFi.softAPIP().toString();
   return s;
+}
+
+// Short values for a phone screen: "2 за сутки · 21:12 · 8 с"; "" if none in 24 h
+String wifiDropsText() {
+  uint8_t recent = 0;
+  for (uint8_t i = 0; i < min<uint32_t>(dropCount, DROP_LOG); i++)
+    if (millis() - drops[i].atMs < 86400000UL) recent++;
+  if (!recent) return "";
+  const DropEvent& d = drops[(dropCount - 1) % DROP_LOG];
+  String s = String(recent) + (recent >= DROP_LOG ? "+" : "") + " за сутки · ";
+  if (d.at) {
+    struct tm t;
+    localtime_r(&d.at, &t);
+    char hm[8];
+    snprintf(hm, sizeof(hm), "%02d:%02d", t.tm_hour, t.tm_min);
+    s += hm;
+  } else {
+    s += String((millis() - d.atMs) / 60000) + " мин назад";
+  }
+  s += d.secs ? String(" · ") + d.secs + " с" : String(" · сейчас");
+  return s;
+}
+
+// reason of the last drop in plain words, "" if no drop in 24 h
+String wifiDropReason() {
+  if (!dropCount || millis() - drops[(dropCount - 1) % DROP_LOG].atMs >= 86400000UL) return "";
+  const char* why = reasonText(drops[(dropCount - 1) % DROP_LOG].reason);
+  return *why ? String(why) : String("неизвестно");
 }
