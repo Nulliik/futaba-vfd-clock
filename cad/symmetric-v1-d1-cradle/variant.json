@@ -1,0 +1,12 @@
+{
+  "name": "Symmetric V1 D1 cradle",
+  "based_on": "Variants/Symmetric_V1 (2026-11-05), via K:/SolidCraft_versions/0.56.0/Verified_projects/VFD_symmetric/VFD_V1_Symmetric.sc",
+  "cad_tool": "SolidCraft 0.56.0",
+  "status": "CAD checked, not printed, not sliced",
+  "changed_parts": ["Base", "D1_keeper (new)"],
+  "unchanged_parts": ["Hood", "Bezel"],
+  "same_mount_as": "Variants/V1_60mm_D1_cradle",
+  "probe_and_keeper_identical_to_V1_60mm_D1_cradle": true,
+  "keeper_screw": "M2x8 into 1.7 mm pilot",
+  "physical_fit_pending": true
+}

@@ -1,0 +1,26 @@
+{
+  "name": "V1 60mm D1 cradle",
+  "based_on": "Variants/V1_60mm_CAD revision 'ESP32 holder root fillets' (2026-11-05), via K:/SolidCraft_versions/0.56.0/Verified_projects/VFD_tilted/VFD_Clock_V1_60mm.sc",
+  "cad_tool": "SolidCraft 0.56.0",
+  "status": "CAD checked, not printed, not sliced",
+  "changed_parts": [
+    "Base",
+    "D1_keeper (new)"
+  ],
+  "unchanged_parts": [
+    "Hood",
+    "Bezel"
+  ],
+  "controller": {
+    "board_mm": [
+      25,
+      34,
+      1.2
+    ],
+    "support_z_mm": 14,
+    "retention": "rigid cradle walls + 2 rigid USB-end hooks in existing Hood pockets + removable front keeper on one M2x8",
+    "old_holder_features_suppressed": 42,
+    "keeper_screw": "M2x8 into 1.7 mm pilot",
+    "physical_fit_pending": true
+  }
+}

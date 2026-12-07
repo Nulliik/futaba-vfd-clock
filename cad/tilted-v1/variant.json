@@ -1,0 +1,77 @@
+{
+  "name": "V1 60mm",
+  "current_revision": "ESP32 holder root fillets",
+  "master_sha256": "baf1fe26f1267020ee1c9a088916896ce2dce8b8b1b1b3fa2ff3316b937fced9",
+  "active_print_jobs": [
+    "00_Controller_snap_fit_PETG",
+    "00_Nut_mount_fit_PETG",
+    "01_Clock_PETG",
+    "02_VFD_M2_Bezel_PETG",
+    "03_Base_snap_PETG",
+    "04_Hood_nuts_PETG"
+  ],
+  "must_replace_together": [
+    "Base"
+  ],
+  "reusable_old_printed_parts": [
+    "Hood",
+    "Bezel"
+  ],
+  "controller": {
+    "pcb_mm": [
+      25,
+      34,
+      1.2
+    ],
+    "support_z_mm": 14,
+    "latches": 4,
+    "retained_without_hood": true,
+    "old_hood_usb_stop_removed": true,
+    "physical_fit_pending": true,
+    "filleted_holder_count": 12
+  },
+  "case_nuts": {
+    "type": "M3",
+    "nut_af_mm": 5.5,
+    "nut_thickness_mm": 2.4,
+    "pocket_af_mm": 5.7,
+    "seat_z_mm": 7.2,
+    "holder_top_z_mm": 10.1,
+    "lead_in_mm": 0.15,
+    "head_recess_diameter_mm": 7,
+    "recommended_screw": "M3x10",
+    "axes_unchanged": true
+  },
+  "vfd": {
+    "interface_unchanged": true,
+    "glass_flush": true,
+    "visible_window_x_mm": [
+      -42.8,
+      40.9
+    ],
+    "glass_x_mm": [
+      -42.5,
+      40.6
+    ],
+    "m2_panel_centres_mm": [
+      [
+        -44.5,
+        -7
+      ],
+      [
+        -44.5,
+        9
+      ],
+      [
+        44.5,
+        -8
+      ],
+      [
+        44.5,
+        8
+      ]
+    ],
+    "cancelled_recess_1mm_remains_cancelled": true
+  },
+  "prior_revision": "History/Before_ESP_root_fillets_2026-11-05"
+}

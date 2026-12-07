@@ -1,0 +1,42 @@
+{
+  "variant": "Symmetric_V1",
+  "donor": "V1_60mm_CAD/VFD_Clock_V1_60mm.solidcraft",
+  "donor_sha256": "baf1fe26f1267020ee1c9a088916896ce2dce8b8b1b1b3fa2ff3316b937fced9",
+  "outer_mm": [
+    126,
+    58.4,
+    51
+  ],
+  "front_tilt_deg": 0,
+  "printed_parts": [
+    "Hood",
+    "Bezel",
+    "Base"
+  ],
+  "vfd_glass_flush": true,
+  "vfd_centring_shift_mm": 0.95,
+  "controller_mm": [
+    25,
+    34,
+    1.2
+  ],
+  "controller_latches": 4,
+  "controller_filleted_mounts": 12,
+  "M3_nut_AF_mm": 5.7,
+  "M3_nut_depth_mm": 2.9,
+  "M3_front_x_mm": [
+    -54.5,
+    54.5
+  ],
+  "M3_rear_x_mm": [
+    -42,
+    42
+  ],
+  "physical_fit_pending": true,
+  "bezel_floor_clearance_mm": 0.35,
+  "wire_tie_lugs": 0,
+  "hood_keeper_ribs": 0,
+  "hood_rear_m3_approach_diameter_mm": 14,
+  "hood_rear_m3_web_below_rim_mm": 1.2,
+  "hood_rear_m3_collar_to_wall_mm": 3.4
+}

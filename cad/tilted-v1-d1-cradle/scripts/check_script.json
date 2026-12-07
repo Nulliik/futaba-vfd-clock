@@ -1,0 +1,4 @@
+{"commands":[
+ {"command":"inspect.measure","params":{"bodies":["Base","D1_keeper","Hood"]}},
+ {"command":"inspect.interference","params":{"bodies":["Base","D1_keeper","Hood","Bezel"],"against":["Base","D1_keeper","Hood","Bezel","REF_VFD_PCB","REF_VFD_glass","REF_VFD_back_components","REF_VFD_header_15mm","REF_VFD_6wire_plug_space","REF_Controller_PCB","REF_Controller_shield","REF_Controller_short_headers_0","REF_Controller_wire_plugs_0","REF_Controller_short_headers_1","REF_Controller_wire_plugs_1","REF_USB_C_socket","REF_USB_C_plug_space"]}}
+]}

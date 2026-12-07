@@ -1,0 +1,3 @@
+{"commands":[
+ {"command":"inspect.clearance","params":{"pairs":[["Base","REF_Controller_PCB"],["D1_keeper","REF_Controller_PCB"],["D1_keeper","REF_VFD_back_components"],["Base","REF_VFD_back_components"],["Base","Hood"],["Base","REF_USB_C_socket"],["Base","REF_Controller_shield"],["D1_keeper","Base"],["Base","REF_Controller_wire_plugs_0"],["D1_keeper","REF_VFD_PCB"],["Base","REF_USB_C_plug_space"]],"clearance":3}}
+]}

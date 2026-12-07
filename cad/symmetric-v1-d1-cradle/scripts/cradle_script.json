@@ -1,0 +1,647 @@
+{
+ "commands": [
+  {
+   "command": "timeline.suppress",
+   "params": {
+    "features": [
+     42,
+     44,
+     45,
+     46,
+     49,
+     52,
+     54,
+     55,
+     56,
+     59,
+     336,
+     337,
+     338,
+     339,
+     340,
+     341,
+     342,
+     343,
+     344,
+     345,
+     346,
+     347,
+     348,
+     349,
+     350,
+     351,
+     352,
+     353,
+     354,
+     355,
+     362,
+     363,
+     364,
+     365,
+     366,
+     367,
+     368,
+     369,
+     370,
+     371,
+     372,
+     373
+    ],
+    "suppressed": true
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_side_gap",
+    "expression": "0.15 mm",
+    "unit": "mm",
+    "comment": "Board long edge to cradle side wall."
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_wall",
+    "expression": "2 mm",
+    "unit": "mm",
+    "comment": "Cradle side wall thickness."
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_wall_top",
+    "expression": "board_z+controller_pcb_t+.8 mm",
+    "unit": "mm",
+    "comment": "Side/front walls end 0.8 mm above PCB top, below VFD back components."
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_in",
+    "expression": "controller_w/2+cr_side_gap",
+    "unit": "mm",
+    "comment": "Inner face of side walls."
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_out",
+    "expression": "cr_in+cr_wall",
+    "unit": "mm",
+    "comment": "Outer face of side walls."
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_front_ped_x",
+    "expression": "8.6 mm",
+    "unit": "mm",
+    "comment": "Front corner supports start here: clear of ESP-12 antenna under the board."
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_front_ped_end",
+    "expression": "controller_front+6 mm",
+    "unit": "mm",
+    "comment": "Front supports end before header pads (Y31)."
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_rear_ped_start",
+    "expression": "controller_back-6 mm",
+    "unit": "mm",
+    "comment": "Rear supports start after headers/shield."
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_hook_x0",
+    "expression": "6.6 mm",
+    "unit": "mm",
+    "comment": "Rigid USB-end hooks sit inside the existing Hood rear pockets (X 6.1..8.9)."
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_hook_x1",
+    "expression": "8.7 mm",
+    "unit": "mm",
+    "comment": "Outer X of rigid hooks."
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_hook_overlap",
+    "expression": ".8 mm",
+    "unit": "mm",
+    "comment": "Hook overlap over PCB top at USB end."
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_hook_gap",
+    "expression": ".05 mm",
+    "unit": "mm",
+    "comment": "Hook underside above PCB top."
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_hook_top",
+    "expression": "board_z+controller_pcb_t+cr_hook_gap+1.9 mm",
+    "unit": "mm",
+    "comment": "Hook top, below Hood pocket top Z17.9."
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_post_back",
+    "expression": "59.08 mm",
+    "unit": "mm",
+    "comment": "Back of hook posts; Hood pocket ends at Y59.3."
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "kp_gap",
+    "expression": ".1 mm",
+    "unit": "mm",
+    "comment": "Keeper sliding clearance in its pocket."
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "kp_back",
+    "expression": "controller_front-controller_rear_gap",
+    "unit": "mm",
+    "comment": "Keeper face that stops the PCB (USB insertion load)."
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "kp_t",
+    "expression": "5.6 mm",
+    "unit": "mm",
+    "comment": "Keeper thickness along Y; 0.7 mm walls around M2 head recess."
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "kp_front",
+    "expression": "kp_back-kp_t",
+    "unit": "mm",
+    "comment": "Front face of keeper."
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "kp_seat_z",
+    "expression": "11 mm",
+    "unit": "mm",
+    "comment": "Floor of keeper pocket."
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "kp_top",
+    "expression": "board_z+controller_pcb_t+1.2 mm",
+    "unit": "mm",
+    "comment": "Keeper top; stays under VFD back components."
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "kp_lip",
+    "expression": "1.2 mm",
+    "unit": "mm",
+    "comment": "Keeper lip over PCB front edge."
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "kp_half",
+    "expression": "cr_in-.15 mm",
+    "unit": "mm",
+    "comment": "Keeper half width."
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "abut_t",
+    "expression": "2 mm",
+    "unit": "mm",
+    "comment": "Fixed abutment wall in front of keeper."
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "kp_screw_y",
+    "expression": "kp_back-kp_t/2",
+    "unit": "mm",
+    "comment": "M2 keeper screw axis."
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-1*(cr_out)",
+     "kp_front-kp_gap-abut_t",
+     "base_t-.5 mm"
+    ],
+    "length": "(cr_out)-(cr_in)",
+    "width": "controller_back-(kp_front-kp_gap-abut_t)",
+    "height": "cr_wall_top-base_t+.5 mm",
+    "operation": "join",
+    "name": "Cradle_side_wall_L",
+    "targets": [
+     "Base"
+    ],
+    "touching": "one_body"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-1*(cr_in+.2 mm)",
+     "kp_back+.05 mm",
+     "base_t-.5 mm"
+    ],
+    "length": "(cr_in+.2 mm)-(cr_front_ped_x)",
+    "width": "cr_front_ped_end-kp_back-.05 mm",
+    "height": "board_z-base_t+.5 mm",
+    "operation": "join",
+    "name": "Cradle_front_support_L",
+    "targets": [
+     "Base"
+    ],
+    "touching": "one_body"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-1*(cr_in+.2 mm)",
+     "cr_rear_ped_start",
+     "base_t-.5 mm"
+    ],
+    "length": "(cr_in+.2 mm)-(cr_hook_x0)",
+    "width": "controller_back+.02 mm-cr_rear_ped_start",
+    "height": "board_z-base_t+.5 mm",
+    "operation": "join",
+    "name": "Cradle_rear_support_L",
+    "targets": [
+     "Base"
+    ],
+    "touching": "one_body"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-1*(cr_hook_x1)",
+     "controller_back-.01 mm",
+     "base_t-.5 mm"
+    ],
+    "length": "(cr_hook_x1)-(cr_hook_x0)",
+    "width": "cr_post_back-controller_back+.01 mm",
+    "height": "board_z-base_t+.5 mm",
+    "operation": "join",
+    "name": "Cradle_hook_post_low_L",
+    "targets": [
+     "Base"
+    ],
+    "touching": "one_body"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-1*(cr_hook_x1)",
+     "controller_back+controller_rear_gap",
+     "board_z-.1 mm"
+    ],
+    "length": "(cr_hook_x1)-(cr_hook_x0)",
+    "width": "cr_post_back-controller_back-controller_rear_gap",
+    "height": "cr_hook_top-board_z+.1 mm",
+    "operation": "join",
+    "name": "Cradle_hook_post_L",
+    "targets": [
+     "Base"
+    ],
+    "touching": "one_body"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-1*(cr_hook_x1)",
+     "controller_back+controller_rear_gap-cr_hook_overlap",
+     "board_z+controller_pcb_t+cr_hook_gap"
+    ],
+    "length": "(cr_hook_x1)-(cr_hook_x0)",
+    "width": "cr_hook_overlap+.01 mm",
+    "height": "cr_hook_top-board_z-controller_pcb_t-cr_hook_gap",
+    "operation": "join",
+    "name": "Cradle_hook_L",
+    "targets": [
+     "Base"
+    ],
+    "touching": "one_body"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "cr_in",
+     "kp_front-kp_gap-abut_t",
+     "base_t-.5 mm"
+    ],
+    "length": "(cr_out)-(cr_in)",
+    "width": "controller_back-(kp_front-kp_gap-abut_t)",
+    "height": "cr_wall_top-base_t+.5 mm",
+    "operation": "join",
+    "name": "Cradle_side_wall_R",
+    "targets": [
+     "Base"
+    ],
+    "touching": "one_body"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "cr_front_ped_x",
+     "kp_back+.05 mm",
+     "base_t-.5 mm"
+    ],
+    "length": "(cr_in+.2 mm)-(cr_front_ped_x)",
+    "width": "cr_front_ped_end-kp_back-.05 mm",
+    "height": "board_z-base_t+.5 mm",
+    "operation": "join",
+    "name": "Cradle_front_support_R",
+    "targets": [
+     "Base"
+    ],
+    "touching": "one_body"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "cr_hook_x0",
+     "cr_rear_ped_start",
+     "base_t-.5 mm"
+    ],
+    "length": "(cr_in+.2 mm)-(cr_hook_x0)",
+    "width": "controller_back+.02 mm-cr_rear_ped_start",
+    "height": "board_z-base_t+.5 mm",
+    "operation": "join",
+    "name": "Cradle_rear_support_R",
+    "targets": [
+     "Base"
+    ],
+    "touching": "one_body"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "cr_hook_x0",
+     "controller_back-.01 mm",
+     "base_t-.5 mm"
+    ],
+    "length": "(cr_hook_x1)-(cr_hook_x0)",
+    "width": "cr_post_back-controller_back+.01 mm",
+    "height": "board_z-base_t+.5 mm",
+    "operation": "join",
+    "name": "Cradle_hook_post_low_R",
+    "targets": [
+     "Base"
+    ],
+    "touching": "one_body"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "cr_hook_x0",
+     "controller_back+controller_rear_gap",
+     "board_z-.1 mm"
+    ],
+    "length": "(cr_hook_x1)-(cr_hook_x0)",
+    "width": "cr_post_back-controller_back-controller_rear_gap",
+    "height": "cr_hook_top-board_z+.1 mm",
+    "operation": "join",
+    "name": "Cradle_hook_post_R",
+    "targets": [
+     "Base"
+    ],
+    "touching": "one_body"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "cr_hook_x0",
+     "controller_back+controller_rear_gap-cr_hook_overlap",
+     "board_z+controller_pcb_t+cr_hook_gap"
+    ],
+    "length": "(cr_hook_x1)-(cr_hook_x0)",
+    "width": "cr_hook_overlap+.01 mm",
+    "height": "cr_hook_top-board_z-controller_pcb_t-cr_hook_gap",
+    "operation": "join",
+    "name": "Cradle_hook_R",
+    "targets": [
+     "Base"
+    ],
+    "touching": "one_body"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-cr_out",
+     "kp_front-kp_gap-abut_t",
+     "base_t-.5 mm"
+    ],
+    "length": "2*cr_out",
+    "width": "kp_back+.1 mm-(kp_front-kp_gap-abut_t)",
+    "height": "kp_seat_z-base_t+.5 mm",
+    "operation": "join",
+    "name": "Keeper_seat",
+    "targets": [
+     "Base"
+    ],
+    "touching": "one_body"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-cr_out",
+     "kp_front-kp_gap-abut_t",
+     "kp_seat_z-.1 mm"
+    ],
+    "length": "2*cr_out",
+    "width": "abut_t",
+    "height": "cr_wall_top-kp_seat_z+.1 mm",
+    "operation": "join",
+    "name": "Keeper_abutment",
+    "targets": [
+     "Base"
+    ],
+    "touching": "one_body"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "vfd_m2_pilot_d",
+    "height": "5.6 mm",
+    "base": [
+     0,
+     "kp_screw_y",
+     "kp_seat_z-5.5 mm"
+    ],
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ],
+    "name": "Keeper_M2_pilot"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-kp_half",
+     "kp_front",
+     "kp_seat_z+kp_gap"
+    ],
+    "length": "2*kp_half",
+    "width": "kp_t",
+    "height": "kp_top-kp_seat_z-kp_gap",
+    "operation": "new_body",
+    "name": "D1_keeper",
+    "body_name": "D1_keeper"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-kp_half",
+     "kp_back-.01 mm",
+     "board_z+controller_pcb_t+cr_hook_gap"
+    ],
+    "length": "2*kp_half",
+    "width": "kp_lip+controller_rear_gap+.01 mm",
+    "height": "kp_top-board_z-controller_pcb_t-cr_hook_gap",
+    "operation": "join",
+    "name": "D1_keeper_lip",
+    "targets": [
+     "D1_keeper"
+    ],
+    "touching": "one_body"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "2.3 mm",
+    "height": "20 mm",
+    "base": [
+     0,
+     "kp_screw_y",
+     "kp_seat_z-1 mm"
+    ],
+    "operation": "cut",
+    "targets": [
+     "D1_keeper"
+    ],
+    "name": "Keeper_M2_clearance"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "4.2 mm",
+    "height": "5 mm",
+    "base": [
+     0,
+     "kp_screw_y",
+     "kp_top-1.8 mm"
+    ],
+    "operation": "cut",
+    "targets": [
+     "D1_keeper"
+    ],
+    "name": "Keeper_M2_head_recess"
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      -10,
+      17.82,
+      16.4
+     ]
+    ],
+    "distance": "1.6 mm",
+    "distance2": "1 mm",
+    "body": "D1_keeper",
+    "name": "Keeper_front_top_chamfer"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "D1_keeper"
+    ],
+    "color": "#d08a2c"
+   }
+  }
+ ]
+}
