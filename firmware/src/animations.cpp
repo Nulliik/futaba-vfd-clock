@@ -67,7 +67,7 @@ static void cuteAnimation() {
 }
 
 static void cuteMessage() {
-  static const char* msgs[] = {"<3", "owo", "uwu", "Have a nice day", "Hello friend"};
+  static const char* msgs[] = {"<3", "owo", "uwu", "ХОРОШЕГО ДНЯ", "ПРИВЕТ, ДРУГ"};
   const char* msg = msgs[random(sizeof(msgs) / sizeof(msgs[0]))];
   Display_text(msg, 2000, true);
 }
@@ -78,7 +78,7 @@ void showRandomCute() {
   switch (random(hasAnim ? 4 : 3)) {
     case 0: cuteMessage(); break;
     case 1: sparkle(); break;
-    case 2: pulse("  HELLO", 20, 200, 550); break;
+    case 2: pulse(" ПРИВЕТ", 20, 200, 550); break;
     default: cuteAnimation(); break;
   }
   Display_pause(150);
