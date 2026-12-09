@@ -31,6 +31,9 @@ bool holidayCountdownNow();       // the countdown is on the display instead of 
 bool holidayQuiet();              // countdown running: no messages, date or weather on top
 
 bool holidayGlyph(uint8_t bank, uint8_t code, uint8_t out[5]);   // for glyphs.cpp
+// Face decorations for the "Циферблат" preview: 30 hex chars (decoration,
+// separator, separator "colon off"), "" if the face is not decorated now.
+String holidayFaceGlyphs();
 
 // Settings page ("Праздники") and the home page banner / web theme.
 void holidayBuild(sets::Builder& b);

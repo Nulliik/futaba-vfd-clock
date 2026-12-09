@@ -6,7 +6,7 @@
 #include <SettingsESP.h>
 #include <vector>
 
-#define FW_VERSION "2.2.1"
+#define FW_VERSION "2.2.2"
 
 extern Preferences preferences;   // namespace "wifi": Wi-Fi + time
 extern Preferences weatherPrefs;  // namespace "weather"

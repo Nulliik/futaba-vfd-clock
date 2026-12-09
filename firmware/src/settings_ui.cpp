@@ -335,6 +335,8 @@ static String faceValue() {
     if (i) v += ',';
     v += f[i];
   }
+  v += ',';
+  v += holidayFaceGlyphs();   // holiday decorations for the preview ("" = none)
   return v;
 }
 

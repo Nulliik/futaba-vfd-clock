@@ -922,6 +922,9 @@ class VfdFace extends WidgetBase {
         this.nStart = v[7] ?? 1;
         this.nEnd = v[8] ?? 7;
         this.anim = v[9] || 0;
+        // holiday theme: [decoration, separator, separator "colon off"], as holidayFace() draws them
+        const hg = ((data.value ?? '') + '').split(',')[10] || '';
+        this.hol = hg.length >= 30 ? [0, 1, 2].map(k => [0, 1, 2, 3, 4].map(c => parseInt(hg.substr((k * 5 + c) * 2, 2), 16))) : null;
         this.t0 = performance.now();
         const mk = (tag, cls, txt) => {
             const e = document.createElement(tag);
@@ -1013,8 +1016,9 @@ class VfdFace extends WidgetBase {
         const t = (performance.now() - this.t0) % 8000;
         const showDate = this.dateEvery && t >= 5000;
         const txt = showDate ? window.vfdDate(this.dateFmt, d) : window.vfdFace(this.o, d.getHours(), d.getMinutes(), d.getSeconds());
-        window.vfdDraw(this.cv, this.flipCodes(showDate ? null : txt), 230);
+        window.vfdDraw(this.cv, this.holCodes(this.flipCodes(showDate ? null : txt), showDate, d), 230);
         let c = showDate ? 'Дата: на часах каждые ' + this.dateEvery + ' мин' : 'Так часы показывают время';
+        if (this.hol && !showDate) c += ' · праздничная тема';
         if (this.night) c += ' · ночью с ' + this.nStart + ' до ' + this.nEnd + ' ч дисплей выключен';
         this.cap.textContent = c;
     }
@@ -1023,6 +1027,19 @@ class VfdFace extends WidgetBase {
         this.flipSt = this.flipSt || {};
         if (txt === null) { this.flipSt = {}; return window.vfdText(window.vfdDate(this.dateFmt, new Date())); }
         return window.vfdFlip(this.flipSt, txt, this.anim);
+    }
+    // holiday decorations (holiday.cpp, holidayFace): the colons become the theme's
+    // separator, without seconds the theme's symbol stands at the free ends
+    holCodes(codes, showDate, d) {
+        if (!this.hol || showDate) return codes;
+        const out = codes.slice();
+        const sep = this.hol[(this.o.blink && d.getSeconds() % 2) ? 2 : 1];
+        if (this.o.sec) { out[2] = out[5] = sep; }
+        else {
+            out[3] = sep;
+            for (const i of [0, 6]) if (out[i] === 32) out[i] = this.hol[0];
+        }
+        return out;
     }
     update(v) {}
     static css = ``;

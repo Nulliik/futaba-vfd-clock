@@ -210,6 +210,22 @@ bool holidayGlyph(uint8_t bank, uint8_t code, uint8_t out[5]) {
   return false;
 }
 
+String holidayFaceGlyphs() {
+  int8_t a = holidayActive();
+  if (a < 0 || !cfg.deco) return "";
+  static const char hex[] = "0123456789abcdef";
+  const HolidayDef* d = &THEMES[a];
+  uint8_t g[15];
+  memcpy_P(g, d->sym[constrain(rd(&d->deco), 1, 7) - 1], 5);
+  memcpy_P(g + 5, d->sep, 10);
+  String s;
+  for (uint8_t i = 0; i < 15; i++) {
+    s += hex[g[i] >> 4];
+    s += hex[g[i] & 15];
+  }
+  return s;
+}
+
 // ---------------------------------------------------------------------------
 // Countdown
 
@@ -508,6 +524,7 @@ void holidayBuild(sets::Builder& b) {
       if (b.Switch(H(hol_deco), F("Украшать циферблат"), &deco)) {
         cfg.deco = deco;
         markDisplayPrefsDirty();
+        b.reload();   // the "Циферблат" preview follows
       }
       int every = cfg.every;
       if (b.Number(H(hol_every), F("Анимация раз в N мин (0 = нет)"), &every, 0, 240)) {
