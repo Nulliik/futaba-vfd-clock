@@ -24,5 +24,8 @@ void Display_frame(const String& text, uint16_t ms,
 void Display_text(const String& text, uint16_t holdMs, bool center = false);
 // Blank pause.
 void Display_pause(uint16_t ms);
+// CGRAM bank (glyphs.h) for the frames added from now on; GB_USER unless a
+// holiday theme queues its own frames. Set it back to GB_USER afterwards.
+void Display_setBank(uint8_t bank);
 
 #endif

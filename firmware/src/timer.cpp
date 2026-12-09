@@ -3,6 +3,7 @@
 #include "display.h"
 #include "vfd.h"
 #include "settings_ui.h"
+#include "lang.h"
 
 struct __attribute__((packed)) TimerCfg {
   uint8_t ver;
@@ -83,7 +84,7 @@ void timerTick() {
   if (cfg.mode == TM_TIMER) {
     resetRun();
     Display_stop();
-    flash("ВРЕМЯ!", 16);   // ~10 s, then the clock is back
+    flash(TXT_TIMER_DONE, 16);   // ~10 s, then the clock is back
     return;
   }
   // pomodoro: next phase starts right away
@@ -93,7 +94,7 @@ void timerTick() {
   startedAt = millis();
   lastText = "";
   Display_stop();
-  flash(onBreak ? "ПЕРЕРЫВ" : "РАБОТА", 5);
+  flash(onBreak ? TXT_TIMER_BREAK : TXT_TIMER_WORK, 5);
 }
 
 static String two(uint32_t v) {
@@ -115,7 +116,7 @@ void timerDraw() {
   } else {
     uint32_t r = remainingMs();
     t = hms(r + 999, false);   // 4.2 s left shows 00:05, as kitchen timers do
-    if (cfg.mode == TM_POMODORO) t = String(onBreak ? "П" : "Р") + round_ + " " + t;
+    if (cfg.mode == TM_POMODORO) t = String(onBreak ? TXT_POMO_BREAK : TXT_POMO_WORK) + round_ + " " + t;
   }
   // paused: blink once a second
   if (state == TS_PAUSED && (millis() / 500) % 2) t = "";

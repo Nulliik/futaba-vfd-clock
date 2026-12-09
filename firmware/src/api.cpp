@@ -4,6 +4,7 @@
 #include "globals.h"
 #include "display.h"
 #include "vfd.h"
+#include "holiday.h"
 #include "timer.h"
 #include "backup.h"
 #include "notify.h"
@@ -26,7 +27,7 @@ static void error(int code, const char* msg) {
 
 static bool guard() {
   if (webAuthorized(*srv)) return true;
-  error(401, "password required: add pass=...");
+  error(401, "нужен пароль: добавьте pass=...");
   return false;
 }
 
@@ -34,7 +35,7 @@ static void handleShow() {
   if (!guard()) return;
   String text = srv->hasArg("text") ? srv->arg("text") : srv->arg("plain");
   text.trim();
-  if (!text.length()) return error(400, "text is empty");
+  if (!text.length()) return error(400, "пустой текст");
   if (text.length() > 400) text = text.substring(0, 400);
   if (srv->arg("quiet") == "1" && displayIsOff()) {
     JsonDocument d;
@@ -62,7 +63,7 @@ static void handleTimer() {
   if (srv->hasArg("dur")) timerCommand("dur:" + srv->arg("dur"));
   String cmd = srv->arg("cmd");
   if (cmd.length() && cmd != "start" && cmd != "pause" && cmd != "reset" && cmd != "skip")
-    return error(400, "cmd: start, pause, reset or skip");
+    return error(400, "cmd: start, pause, reset или skip");
   if (cmd.length()) timerCommand(cmd);
   JsonDocument d;
   d["ok"] = true;
@@ -85,6 +86,7 @@ static void handleStatus() {
   d["brightness"] = VFD_currentBrightness();
   d["display_off"] = displayIsOff();
   d["busy"] = Display_busy();
+  d["holiday"] = holidayKey();     // active holiday theme, "" = none
   d["timer"] = timerStateText();   // mode,state,ms,durSec,work,break,long,round,phase
   if (weatherTemp.length()) {
     d["weather"]["temp"] = weatherTempC;

@@ -4,6 +4,7 @@
 #include "globals.h"
 
 static ESP8266WebServer* srv = nullptr;
+static const char TEXT_UTF8[] = "text/plain; charset=utf-8";   // the replies below are Russian
 static uint32_t restartAt = 0;
 static uint32_t passHash = 0;        // hash of the UI password as the web app sends it, 0 = none
 static const char* const NAMESPACES[] = {"wifi", "weather", "display", "mqtt"};
@@ -40,7 +41,7 @@ static bool knownNamespace(const String& ns) {
 
 static void handleBackup() {
   if (!authorized()) {
-    srv->send(401, "text/plain", "password required");
+    srv->send(401, TEXT_UTF8, "нужен пароль");
     return;
   }
   bool secrets = srv->arg("secrets") == "1";
@@ -82,12 +83,12 @@ static void handleBackup() {
 
 static void handleRestore() {
   if (!authorized()) {
-    srv->send(401, "text/plain", "password required");
+    srv->send(401, TEXT_UTF8, "нужен пароль");
     return;
   }
   JsonDocument doc;
   if (deserializeJson(doc, srv->arg("plain")) || doc["vfd_clock_backup"] != 1) {
-    srv->send(400, "text/plain", "not a VFD clock settings file");
+    srv->send(400, TEXT_UTF8, "это не файл настроек часов");
     return;
   }
   JsonObject files = doc["files"];
@@ -101,7 +102,7 @@ static void handleRestore() {
               name.indexOf('/', slash + 1) < 0 && hexv.length() % 2 == 0 && hexv.length() <= 4096;
     for (size_t i = 0; ok && i < hexv.length(); i++) ok = isxdigit(hexv[i]);
     if (!ok) {
-      srv->send(400, "text/plain", "bad entry: " + name);
+      srv->send(400, TEXT_UTF8, "неверная запись: " + name);
       return;
     }
     count++;

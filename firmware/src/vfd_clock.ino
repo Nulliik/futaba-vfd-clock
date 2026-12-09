@@ -24,6 +24,7 @@
 #include "api.h"
 #include "glyphs.h"
 #include "mqtt.h"
+#include "holiday.h"
 
 Preferences preferences;
 Preferences weatherPrefs;
@@ -164,10 +165,15 @@ static bool drawTime(struct tm& t, bool animate = true) {
   char buf[9];
   faceFormat(t, buf);
   flipAbort();
+  // holiday theme: decorations, or the countdown instead of the face; the
+  // CGRAM codes it needs are in place before the text goes out
+  uint8_t bank = holidayFace(t, buf);
+  glyphsUse(bank);
   char old[DIGITS];
   VFD_shown(old);
   // animated digit change, only from one clock face to the next
-  if (!(animate && faceWasShown && !nightNow && flipStart(old, buf, face.anim))) VFD_writeStr(0, buf);
+  if (!(animate && faceWasShown && !nightNow && bank != GB_THEME && flipStart(old, buf, face.anim)))
+    VFD_writeStr(0, buf);
   return true;
 }
 
@@ -182,6 +188,7 @@ static void drawClock() {
   struct tm t;
   if (!drawTime(t)) return;
   if (nightNow) return;   // nothing is shown at night
+  if (holidayQuiet()) return;   // the New Year countdown keeps the display
   // the date every N minutes, at second 30 (the weather uses second 0)
   if (face.dateEvery && t.tm_sec >= 30 && t.tm_sec < 33 && t.tm_min % face.dateEvery == 0 &&
       t.tm_min != lastDateMinute) {
@@ -328,7 +335,9 @@ void loop() {
   mqttTick();
   loopBlocked = false;
 
-  if (cuteEnabled && timeSynced && !nightNow && !timerShowing() && !Display_busy() &&
+  holidayTick();   // theme animations, the midnight celebration
+
+  if (cuteEnabled && timeSynced && !nightNow && !timerShowing() && !Display_busy() && !holidayQuiet() &&
       millis() - lastCuteMsg >= cuteIntervalMs) {
     lastCuteMsg = millis();
     showRandomCute();
@@ -345,6 +354,7 @@ void loop() {
 
   if (!Display_busy()) {
     if (timerShowing()) {
+      glyphsUse(GB_USER);
       timerDraw();
       lastShownTime = 0;   // redraw the clock right after the timer stops
     } else {

@@ -10,6 +10,7 @@
 #include "face.h"
 #include "timer.h"
 #include "glyphs.h"
+#include "holiday.h"
 #include "notify.h"
 
 static const char* AP_SSID = "VFD_Config";
@@ -161,6 +162,7 @@ void loadPreferences() {
   faceLoad();
   timerLoad();
   glyphsLoad();
+  holidayLoad();
   notifyLoad();
   if (cuteIntervalMs < 60000) cuteIntervalMs = 60000;
   if (animationsIntervalMs < 1000) animationsIntervalMs = 1000;
