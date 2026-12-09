@@ -1,12 +1,14 @@
 #include "display.h"
 #include <vector>
 #include "vfd.h"
+#include "glyphs.h"
 
 struct Frame {
   char text[DIGITS + 1];
   uint16_t ms;
   int16_t bright;
   uint16_t fadeMs;
+  uint8_t bank;   // CGRAM bank the frame needs (glyphs.h)
 };
 
 static const size_t MAX_FRAMES = 96;   // keeps RAM bounded (~1.5 KB)
@@ -17,6 +19,11 @@ static std::vector<Frame> frames;
 static size_t idx = 0;
 static bool started = false;
 static uint32_t frameStart = 0;
+static uint8_t pushBank = GB_USER;
+
+void Display_setBank(uint8_t bank) {
+  pushBank = bank;
+}
 
 static void pushRaw(const String& raw, uint16_t ms, int16_t bright, uint16_t fadeMs) {
   if (frames.size() >= MAX_FRAMES) return;
@@ -27,6 +34,7 @@ static void pushRaw(const String& raw, uint16_t ms, int16_t bright, uint16_t fad
   f.ms = ms;
   f.bright = bright;
   f.fadeMs = fadeMs;
+  f.bank = pushBank;
   frames.push_back(f);
 }
 
@@ -75,6 +83,7 @@ void Display_tick() {
   if (frames.empty()) return;
   if (!started) {
     const Frame& f = frames[idx];
+    glyphsUse(f.bank);      // codes 1..7 as this frame needs them, before the text
     VFD_writeRaw(f.text);   // not via String(): Ь is code 0
     if (f.bright >= 0) {
       if (f.fadeMs == DISP_INSTANT) VFD_forceBrightness((uint8_t)f.bright);

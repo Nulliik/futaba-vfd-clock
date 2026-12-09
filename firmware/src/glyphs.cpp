@@ -1,6 +1,8 @@
 #include "glyphs.h"
 #include "globals.h"
 #include "vfd.h"
+#include "digitflip.h"
+#include "holiday.h"
 
 // heart, smile, note, star, drop, sun, cat
 uint8_t userGlyphs[USER_GLYPHS][5] = {
@@ -10,8 +12,40 @@ uint8_t userGlyphs[USER_GLYPHS][5] = {
 };
 static uint8_t saved[USER_GLYPHS][5];
 
+static uint8_t bank = GB_USER;
+static uint8_t cg[USER_GLYPHS][5];   // what codes 1..7 hold (valid if cgValid)
+static bool cgValid = false;
+
+static void glyphFor(uint8_t b, uint8_t code, uint8_t out[5]) {
+  if (b != GB_USER && holidayGlyph(b, code, out)) return;
+  memcpy(out, userGlyphs[code - 1], 5);
+}
+
+void glyphsUse(uint8_t b) {
+  // a digit flip draws into codes 1..6: let it finish before they change hands
+  if (b != bank && flipActive()) flipAbort();
+  bank = b;
+  for (uint8_t k = 0; k < USER_GLYPHS; k++) {
+    uint8_t g[5];
+    glyphFor(bank, k + 1, g);
+    if (cgValid && memcmp(g, cg[k], 5) == 0) continue;
+    VFD_setGlyph(k + 1, g);
+    memcpy(cg[k], g, 5);
+  }
+  cgValid = true;
+}
+
+uint8_t glyphsBank() {
+  return bank;
+}
+
 void glyphsUpload() {
-  for (uint8_t k = 0; k < USER_GLYPHS; k++) VFD_setGlyph(k + 1, userGlyphs[k]);
+  cgValid = false;   // after a flip, a reset or the periodic refresh: write all of them
+  glyphsUse(bank);
+}
+
+void glyphsCurrent(uint8_t out[USER_GLYPHS][5]) {
+  for (uint8_t k = 0; k < USER_GLYPHS; k++) glyphFor(bank, k + 1, out[k]);
 }
 
 void glyphsLoad() {

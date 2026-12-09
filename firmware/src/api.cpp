@@ -4,6 +4,7 @@
 #include "globals.h"
 #include "display.h"
 #include "vfd.h"
+#include "holiday.h"
 #include "timer.h"
 #include "backup.h"
 #include "notify.h"
@@ -85,6 +86,7 @@ static void handleStatus() {
   d["brightness"] = VFD_currentBrightness();
   d["display_off"] = displayIsOff();
   d["busy"] = Display_busy();
+  d["holiday"] = holidayKey();     // active holiday theme, "" = none
   d["timer"] = timerStateText();   // mode,state,ms,durSec,work,break,long,round,phase
   if (weatherTemp.length()) {
     d["weather"]["temp"] = weatherTempC;

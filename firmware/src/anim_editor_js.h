@@ -829,6 +829,11 @@ class VfdMirror extends WidgetBase {
         this.codes = [];
         const hx = p[3] || '';
         for (let i = 0; i + 1 < hx.length; i += 2) this.codes.push(parseInt(hx.substr(i, 2), 16));
+        // holiday theme: what CGRAM codes 1..7 hold now, and the decorations on the face
+        const cg = p[9] || '';
+        this.cg = cg.length >= 70 ? [...Array(7)].map((_, k) => [...Array(5)].map((_, c) => parseInt(cg.substr((k * 5 + c) * 2, 2), 16))) : null;
+        const ov = p[10] || '';
+        this.ov = ov.length >= 16 ? [...Array(8)].map((_, i) => parseInt(ov.substr(i * 2, 2), 16)) : null;
         this.at = performance.now();
     }
     frame() {
@@ -837,14 +842,74 @@ class VfdMirror extends WidgetBase {
             const s = Math.floor(this.sec + (performance.now() - this.at) / 1000) % 86400;
             this.flipSt = this.flipSt || {};
             codes = window.vfdFlip(this.flipSt, window.vfdFace(this.face, Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60), this.anim);
+            if (this.ov) codes = codes.map((c, i) => this.ov[i] === 255 ? c : this.ov[i]);
         } else {
             this.flipSt = {};   // a message: the next clock face starts without a flip, as on the clock
         }
+        if (this.cg) codes = codes.map(c => (typeof c === 'number' && c >= 1 && c <= 7) ? this.cg[c - 1] : c);
         window.vfdDraw(this.cv, this.off ? window.vfdText('') : codes, this.off ? 0 : this.lvl);
         this.cap.textContent = this.off ? 'Дисплей выключен (ночь или Home Assistant)' :
             (this.clock ? 'Часы' : 'Сообщение или анимация') + ' · яркость ' + this.lvl;
     }
     static css = ``;
+}
+// Holiday theme on the home page: a banner, and a class on <body> that the
+// CSS below turns into the theme's look. Empty value = no theme (all removed).
+// A new theme: a "vfdh_<key>" block in the CSS (key from holiday.cpp).
+class VfdHoliday extends WidgetBase {
+    constructor(data) {
+        super(data);
+        if (this.$row) this.$row.style.display = 'none';
+        this.box = document.createElement('div');
+        this.box.className = 'vfdh_banner';
+        this.addChild(this.box);
+        this.update(data.value);
+    }
+    update(v) {
+        const p = ((v ?? '') + '').split('\n');
+        const key = (p[0] || '').replace(/[^a-z0-9_]/g, '');
+        const b = document.body;
+        [...b.classList].forEach(c => { if (c.startsWith('vfdh_') && c !== 'vfdh_' + key) b.classList.remove(c); });
+        if (key) b.classList.add('vfdh_' + key);
+        const card = this.$root && this.$root.closest('.row');
+        if (card) card.style.display = key ? '' : 'none';
+        this.box.textContent = '';
+        if (!key) return;
+        const t = document.createElement('div');
+        t.className = 'vfdh_title';
+        t.textContent = p[1] || '';
+        const s = document.createElement('div');
+        s.className = 'vfdh_text';
+        s.textContent = p[2] || '';
+        this.box.append(t, s);
+    }
+    static css = `
+.vfdh_banner { position: relative; overflow: hidden; border-radius: 10px; padding: 16px 14px 12px; color: #fff; }
+.vfdh_title { font-size: 20px; font-weight: 700; }
+.vfdh_text { font-size: 15px; margin-top: 3px; opacity: .95; }
+body.vfdh_newyear { --accent: #d6343f; --vfdh_snow: #9ec3e0; }
+body.theme_dark.vfdh_newyear { --vfdh_snow: #ffffff; }
+.vfdh_newyear .vfdh_banner { background: linear-gradient(135deg, #0d4a2e, #1b7346 55%, #a51d2a); }
+.vfdh_newyear .vfdh_title::before { content: '🎄 '; }
+.vfdh_newyear .vfdh_banner::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 9px;
+    background: radial-gradient(circle at 10px 4px, #ffd54a 3px, transparent 4px) 0 0 / 40px 9px,
+                radial-gradient(circle at 30px 4px, #ff6b6b 3px, transparent 4px) 0 0 / 40px 9px;
+    animation: vfdh_blink 1.6s steps(2) infinite; }
+@keyframes vfdh_blink { 50% { filter: brightness(.45); } }
+body.vfdh_newyear::before, body.vfdh_newyear::after { content: ''; position: fixed; left: 0; right: 0; top: -240px; bottom: 0;
+    pointer-events: none; z-index: 5; opacity: .75;
+    background-image: radial-gradient(circle at 23px 31px, var(--vfdh_snow) 2px, transparent 3px),
+                      radial-gradient(circle at 151px 67px, var(--vfdh_snow) 1.5px, transparent 2.5px),
+                      radial-gradient(circle at 87px 118px, var(--vfdh_snow) 2.5px, transparent 3.5px),
+                      radial-gradient(circle at 203px 162px, var(--vfdh_snow) 1.5px, transparent 2.5px),
+                      radial-gradient(circle at 52px 199px, var(--vfdh_snow) 1px, transparent 2px),
+                      radial-gradient(circle at 178px 226px, var(--vfdh_snow) 2px, transparent 3px);
+    background-size: 240px 240px; animation: vfdh_snow 16s linear infinite; }
+body.vfdh_newyear::after { top: -160px; background-size: 160px 160px; background-position: 70px 40px; opacity: .45; animation: vfdh_snow2 9s linear infinite; }
+@keyframes vfdh_snow { to { transform: translateY(240px); } }
+@keyframes vfdh_snow2 { to { transform: translateY(160px); } }
+@media (prefers-reduced-motion: reduce) { body.vfdh_newyear::before, body.vfdh_newyear::after, .vfdh_newyear .vfdh_banner::before { animation: none; } }
+`;
 }
 class VfdFace extends WidgetBase {
     constructor(data) {

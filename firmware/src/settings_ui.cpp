@@ -15,6 +15,7 @@
 #include "glyphs.h"
 #include "mqtt.h"
 #include "notify.h"
+#include "holiday.h"
 #include <sys/time.h>
 
 void markDisplayPrefsDirty() {
@@ -103,6 +104,7 @@ void saveDisplayPrefs() {
   faceSaveIfChanged();
   timerSaveIfChanged();
   glyphsSaveIfChanged();
+  holidaySaveIfChanged();
   // weather display options: only the changed keys (each key is a file in LittleFS)
   if (weatherPrefs.getUChar("show_freq", 1) != weatherShowEvery) weatherPrefs.putUChar("show_freq", weatherShowEvery);
   if (weatherPrefs.getUShort("hold_ms", 2500) != weatherHoldMs) weatherPrefs.putUShort("hold_ms", weatherHoldMs);
@@ -163,7 +165,8 @@ static String tzOptions() {
 }
 
 // Display mirror: "<0 text|1 clock|2 off>,<brightness>,<local seconds of day with ms>,<codes hex>,
-// <face: seconds,blink,h12,lead,anim>".
+// <face: seconds,blink,h12,lead,anim>,<CGRAM codes 1..7 hex if a holiday theme lends them>,
+// <face overlay: 8 codes hex, ff = keep> (holiday decorations on the clock face)".
 // While the clock face is shown the page runs the seconds itself between updates.
 static String mirrorValue() {
   char shown[DIGITS];
@@ -174,7 +177,7 @@ static String mirrorValue() {
   time_t now = tv.tv_sec;
   localtime_r(&now, &t);
   char head[40];
-  snprintf(head, sizeof(head), "%d,%u,%ld.%03ld,", displayIsOff() ? 2 : (!Display_busy() && timeSynced && !timerShowing()) ? 1 : 0,
+  snprintf(head, sizeof(head), "%d,%u,%ld.%03ld,", displayIsOff() ? 2 : (!Display_busy() && timeSynced && !timerShowing() && !holidayCountdownNow()) ? 1 : 0,
            VFD_currentBrightness(), (long)(t.tm_hour * 3600L + t.tm_min * 60 + t.tm_sec),
            (long)(tv.tv_usec / 1000));
   String s = head;
@@ -184,6 +187,27 @@ static String mirrorValue() {
     s += hex[(uint8_t)shown[i] & 15];
   }
   s += ',' + String(face.seconds) + ',' + face.blink + ',' + face.h12 + ',' + face.lead + ',' + face.anim;
+  s += ',';
+  if (glyphsBank() != GB_USER) {
+    uint8_t g[USER_GLYPHS][5];
+    glyphsCurrent(g);
+    for (uint8_t k = 0; k < USER_GLYPHS; k++)
+      for (uint8_t c = 0; c < 5; c++) {
+        s += hex[g[k][c] >> 4];
+        s += hex[g[k][c] & 15];
+      }
+  }
+  s += ',';
+  char plain[9], deco[9];
+  faceFormat(t, plain);
+  memcpy(deco, plain, sizeof(deco));
+  if (timeSynced && !holidayCountdownNow() && holidayFace(t, deco) != GB_USER) {
+    for (int i = 0; i < DIGITS; i++) {
+      uint8_t c = deco[i] != plain[i] ? (uint8_t)deco[i] : 0xff;
+      s += hex[c >> 4];
+      s += hex[c & 15];
+    }
+  }
   return s;
 }
 
@@ -200,6 +224,7 @@ void updateSettings(sets::Updater& u) {
   u.update(H(w_status), weatherStatus);
   u.update(H(st_heap), (String)(String(ESP.getFreeHeap()) + " Б"));
   u.update(H(st_uptime), uptimeText());
+  u.update(H(hol_now), holidayStatusText());
 }
 
 // Editor value: 'S' (save) or 'P' (play on the clock) + ms, newline, frames joined by '|'
@@ -350,6 +375,7 @@ static String notifyText = "ПРИВЕТ!";
 
 void buildSettings(sets::Builder& b) {
   // ----- status (home page) -----
+  holidayBanner(b);   // holiday theme: banner and the page's look (hidden otherwise)
   if (b.beginGroup("Сейчас на дисплее")) {
     String mv = mirrorValue();
     BSON p;
@@ -548,6 +574,12 @@ void buildSettings(sets::Builder& b) {
       if (b.build.granted && b.build.isAction() && b.build.id == H(fx_ed)) handleFxEditor(b.build.value.toString());
       b.endGroup();
     }
+  }
+
+  // ----- Holiday themes -----
+  {
+    sets::Menu m(b, "Праздники");
+    holidayBuild(b);
   }
 
   // ----- Notifications / API -----
