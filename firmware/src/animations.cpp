@@ -3,6 +3,7 @@
 #include "globals.h"
 #include "display.h"
 #include "vfd.h"
+#include "lang.h"
 
 void displayWelcome() {
   for (int i = 0; i < 6; i++) Display_text(i % 2 ? "owo" : "uwu", 300, true);
@@ -67,7 +68,7 @@ static void cuteAnimation() {
 }
 
 static void cuteMessage() {
-  static const char* msgs[] = {"<3", "owo", "uwu", "Have a nice day", "Hello friend"};
+  static const char* msgs[] = {"<3", "owo", "uwu", TXT_NICE_DAY, TXT_HELLO_FRIEND};
   const char* msg = msgs[random(sizeof(msgs) / sizeof(msgs[0]))];
   Display_text(msg, 2000, true);
 }
@@ -78,7 +79,7 @@ void showRandomCute() {
   switch (random(hasAnim ? 4 : 3)) {
     case 0: cuteMessage(); break;
     case 1: sparkle(); break;
-    case 2: pulse("  HELLO", 20, 200, 550); break;
+    case 2: pulse(TXT_HELLO_PULSE, 20, 200, 550); break;
     default: cuteAnimation(); break;
   }
   Display_pause(150);

@@ -148,7 +148,7 @@ class VfdAnim extends WidgetBase {
             ['Стрелка', () => this.slide('->')],
             ['Отскок', () => this.bounce('o')],
             ['Бегущая строка', () => {
-                const t = prompt('Текст бегущей строки', 'Hello friend');
+                const t = prompt('Текст бегущей строки', 'Привет, друг');
                 if (t) this.marquee(t);
             }],
             ['Мигание', () => {
