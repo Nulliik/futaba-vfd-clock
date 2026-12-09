@@ -1,5 +1,6 @@
 #include "face.h"
 #include "globals.h"
+#include "lang.h"
 
 FaceCfg face = {1, 1, 0, 0, 1, 0, 1, 0, 1, 7, 0};
 static FaceCfg savedFace;
@@ -39,9 +40,8 @@ void faceFormat(const struct tm& t, char out[9]) {
 }
 
 String faceDate(const struct tm& t, uint8_t fmt) {
-  static const char* const days[] = {"ВС", "ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ"};
-  static const char* const months[] = {"ЯНВ", "ФЕВ", "МАР", "АПР", "МАЙ", "ИЮН",
-                                       "ИЮЛ", "АВГ", "СЕН", "ОКТ", "НОЯ", "ДЕК"};
+  static const char* const days[] = {TXT_WEEKDAYS};
+  static const char* const months[] = {TXT_MONTHS};
   char buf[24];
   if (fmt == 1) snprintf(buf, sizeof(buf), "%s %02d.%02d", days[t.tm_wday], t.tm_mday, t.tm_mon + 1);
   else if (fmt == 2) snprintf(buf, sizeof(buf), "%d %s", t.tm_mday, months[t.tm_mon]);

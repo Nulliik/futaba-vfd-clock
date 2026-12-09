@@ -6,6 +6,7 @@
 #include "weather.h"
 #include "globals.h"
 #include "display.h"
+#include "lang.h"
 
 static const char* OWM_HOST = "api.openweathermap.org";
 
@@ -140,10 +141,10 @@ void queueWeather(int tempC) {
   items[n++] = weatherTempText(tempC);
   String desc = weatherLang == 0 ? weatherDescRu : weatherDesc;
   if (weatherShowDesc && desc.length()) items[n++] = desc;
-  if (weatherItems & WX_FEELS) items[n++] = "ОЩ " + weatherTempText(weatherFeelsC);
-  if (weatherItems & WX_HUM) items[n++] = "ВЛ " + String((int)weatherHum) + "%";
-  if (weatherItems & WX_WIND) items[n++] = "ВЕТ " + String(lroundf(weatherWind)) + "М/С";
-  if (weatherItems & WX_PRESS) items[n++] = "Д " + String(weatherPressMm) + "ММ";
+  if (weatherItems & WX_FEELS) items[n++] = TXT_WX_FEELS + weatherTempText(weatherFeelsC);
+  if (weatherItems & WX_HUM) items[n++] = TXT_WX_HUM + String((int)weatherHum) + "%";
+  if (weatherItems & WX_WIND) items[n++] = TXT_WX_WIND + String(lroundf(weatherWind)) + TXT_WX_MS;
+  if (weatherItems & WX_PRESS) items[n++] = TXT_WX_PRESS + String(weatherPressMm) + TXT_WX_MM;
   if ((weatherItems & WX_FORECAST) && weatherFcValid)
     items[n++] = signedNum(weatherFcMin) + ".." + signedNum(weatherFcMax) + "\xC2\xB0";
   if (weatherLayout == 1) {
