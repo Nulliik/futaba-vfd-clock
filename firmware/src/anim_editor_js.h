@@ -638,6 +638,9 @@ class VfdWx extends WidgetBase {
         this.items = +v[9] || 0;
         this.lang = +v[10] || 0;
         this.textRu = this.real ? (v[11] || '') : 'пасмурно';
+        this.full = v[19] === '1';
+        this.fullRu = this.real ? (v[20] || this.textRu) : 'облачно с прояснениями';
+        this.fullEn = this.real ? (v[21] || this.textEn) : 'Clouds';
         const real = this.real;
         this.wx = { feels: real ? +v[12] : -7, hum: real ? +v[13] : 85, wind: real ? +v[14] : 3, press: real ? +v[15] : 751,
             fc: real ? v[16] === '1' : true, fmin: real ? +v[17] : -5, fmax: real ? +v[18] : -2 };
@@ -692,6 +695,7 @@ class VfdWx extends WidgetBase {
         row('', chk('«+» в тепло', () => this.plus, c => this.plus = c));
         row('Описание', chk('показывать', () => this.desc, c => this.desc = c),
             chips(['по-русски', 'English'], () => this.lang, i => this.lang = i));
+        row('', chips(['короткое (до 8 знаков)', 'полное, с прокруткой'], () => this.full ? 1 : 0, i => this.full = i === 1));
         const bit = (label, b) => chk(label, () => !!(this.items & b), c => this.items = c ? this.items | b : this.items & ~b);
         row('Ещё', bit('ощущается', 2), bit('влажность', 4), bit('ветер', 8));
         row('', bit('давление', 16), bit('прогноз на 12 ч', 32));
@@ -729,7 +733,7 @@ class VfdWx extends WidgetBase {
     }
 
     pack() {
-        return [this.every, this.hold, this.fmt, this.plus ? 1 : 0, this.desc ? 1 : 0, this.layout, this.temp, this.items, this.lang].join('\n');
+        return [this.every, this.hold, this.fmt, this.plus ? 1 : 0, this.desc ? 1 : 0, this.layout, this.temp, this.items, this.lang, this.full ? 1 : 0].join('\n');
     }
     touch(restart = true) {
         this.dirty = true;
@@ -750,7 +754,7 @@ class VfdWx extends WidgetBase {
     // same order and texts as queueWeather() in weather.cpp
     list() {
         const w = this.wx, sn = v => (this.plus && v > 0 ? '+' : '') + v, l = [this.tempText()];
-        const d = this.lang ? this.textEn : this.textRu;
+        const d = this.full ? (this.lang ? this.fullEn : this.fullRu) : (this.lang ? this.textEn : this.textRu);
         if (this.desc && d) l.push(d);
         // drop the space after the label / the degree sign when 8 characters are not enough
         const lb = (a, v) => (a + ' ' + v).length > 8 ? a + v : a + ' ' + v;

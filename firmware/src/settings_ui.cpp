@@ -114,6 +114,7 @@ void saveDisplayPrefs() {
   if (weatherPrefs.getUChar("layout", 0) != weatherLayout) weatherPrefs.putUChar("layout", weatherLayout);
   if (weatherPrefs.getUChar("items", 0) != weatherItems) weatherPrefs.putUChar("items", weatherItems);
   if (weatherPrefs.getUChar("lang", 0) != weatherLang) weatherPrefs.putUChar("lang", weatherLang);
+  if (weatherPrefs.getBool("desc_full", false) != weatherDescFull) weatherPrefs.putBool("desc_full", weatherDescFull);
   for (uint8_t i = 0; i < ANIM_SLOTS; i++) {
     if (!animDirty[i]) continue;
     animDirty[i] = false;
@@ -276,12 +277,12 @@ static void handleFxEditor(const String& v) {
   }
 }
 
-// Weather widget: 'S'/'P' + lines "every, holdMs, fmt, plus, desc, layout, previewTemp, items, lang"
+// Weather widget: 'S'/'P' + lines "every, holdMs, fmt, plus, desc, layout, previewTemp, items, lang, descFull"
 static void handleWxEditor(const String& v) {
   if (v.length() < 2) return;
-  long x[9] = {1, 2500, 0, 0, 1, 0, -4, 0, 0};
+  long x[10] = {1, 2500, 0, 0, 1, 0, -4, 0, 0, 0};
   int start = 1;
-  for (int i = 0; i < 9; i++) {
+  for (int i = 0; i < 10; i++) {
     int c = v.indexOf('\n', start);
     x[i] = v.substring(start, c < 0 ? v.length() : c).toInt();
     if (c < 0) break;
@@ -293,10 +294,12 @@ static void handleWxEditor(const String& v) {
   bool plus = x[3] != 0, desc = x[4] != 0;
   uint8_t layout = constrain(x[5], 0, 1);
   uint8_t items = x[7] & 0x3E, lang = constrain(x[8], 0, 1);
+  bool full = x[9] != 0;
   if (v[0] == 'S') {
     if (items & WX_FORECAST && !(weatherItems & WX_FORECAST)) weatherFetchRequested = true;
     weatherItems = items;
     weatherLang = lang;
+    weatherDescFull = full;
     weatherShowEvery = every;
     weatherHoldMs = hold;
     weatherFmt = fmt;
@@ -310,7 +313,8 @@ static void handleWxEditor(const String& v) {
     uint8_t f0 = weatherFmt, l0 = weatherLayout, i0 = weatherItems, g0 = weatherLang;
     weatherItems = items;
     weatherLang = lang;
-    bool p0 = weatherPlus, d0 = weatherShowDesc;
+    bool p0 = weatherPlus, d0 = weatherShowDesc, u0 = weatherDescFull;
+    weatherDescFull = full;
     weatherHoldMs = hold;
     weatherFmt = fmt;
     weatherPlus = plus;
@@ -325,6 +329,7 @@ static void handleWxEditor(const String& v) {
     weatherLayout = l0;
     weatherItems = i0;
     weatherLang = g0;
+    weatherDescFull = u0;
   }
 }
 
@@ -736,7 +741,8 @@ void buildSettings(sets::Builder& b) {
                   (weatherShowDesc ? 1 : 0) + "\n" + weatherLayout + "\n" + (weatherTemp.length() ? 1 : 0) + "\n" +
                   weatherTempC + "\n" + weatherShortEn(weatherDesc) + "\n" + weatherItems + "\n" + weatherLang + "\n" +
                   weatherDescRu + "\n" + weatherFeelsC + "\n" + (int)weatherHum + "\n" + lroundf(weatherWind) + "\n" +
-                  weatherPressMm + "\n" + (weatherFcValid ? 1 : 0) + "\n" + weatherFcMin + "\n" + weatherFcMax;
+                  weatherPressMm + "\n" + (weatherFcValid ? 1 : 0) + "\n" + weatherFcMin + "\n" + weatherFcMax + "\n" +
+                  (weatherDescFull ? 1 : 0) + "\n" + weatherDescRuFull + "\n" + weatherDesc;
       BSON p;
       p["label"] = "Предпросмотр";
       b.Custom("VfdWx", H(wx_ed), p, &wv);

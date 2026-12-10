@@ -77,7 +77,9 @@ extern uint8_t weatherLayout;     // 0 = temperature, then description; 1 = one 
 #define WX_FORECAST (1 << 5)
 extern uint8_t weatherItems;
 extern uint8_t weatherLang;       // description: 0 = Russian, 1 = English ("Clouds")
+extern bool weatherDescFull;      // description: false = short (fits 8 characters), true = OpenWeatherMap's own (may scroll)
 extern String weatherDescRu;      // short Russian description for the display (TXT_WX_CONDITIONS)
+extern String weatherDescRuFull;  // OpenWeatherMap description with lang=ru
 extern int16_t weatherFeelsC;
 extern int8_t weatherHum;         // %
 extern float weatherWind;         // m/s

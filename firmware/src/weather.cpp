@@ -109,14 +109,14 @@ void fetchWeather() {
       weatherTempC = t;
       weatherTemp = String(t) + "\xC2\xB0" "C";   // °C
       weatherDesc = doc["weather"][0]["main"] | "";
-      String full = doc["weather"][0]["description"] | "";   // OWM text, for the web status
+      weatherDescRuFull = doc["weather"][0]["description"] | "";
       weatherDescRu = shortDesc(doc["weather"][0]["id"] | 0);
-      if (!weatherDescRu.length()) weatherDescRu = full;
+      if (!weatherDescRu.length()) weatherDescRu = weatherDescRuFull;
       weatherFeelsC = lroundf(doc["main"]["feels_like"] | (float)t);
       weatherHum = doc["main"]["humidity"] | 0;
       weatherWind = doc["wind"]["speed"] | 0.0f;
       weatherPressMm = lroundf((doc["main"]["pressure"] | 0.0f) * 0.750062f);   // hPa -> mmHg
-      weatherStatus = weatherTemp + " " + (full.length() ? full : weatherDesc) + ", " +
+      weatherStatus = weatherTemp + " " + (weatherDescRuFull.length() ? weatherDescRuFull : weatherDesc) + ", " +
                       String((int)weatherHum) + "%, " + String(weatherWind, 1) + " м/с";
       Serial.printf("Weather: %s\n", weatherStatus.c_str());
     } else {
@@ -176,7 +176,9 @@ void queueWeather(int tempC) {
   String items[7];
   uint8_t n = 0;
   items[n++] = weatherTempText(tempC);
-  String desc = weatherLang == 0 ? weatherDescRu : weatherShortEn(weatherDesc);
+  String desc;   // short fits 8 characters, full is OWM's own text and may scroll
+  if (weatherLang == 1) desc = weatherDescFull ? weatherDesc : weatherShortEn(weatherDesc);
+  else desc = weatherDescFull ? weatherDescRuFull : weatherDescRu;
   if (weatherShowDesc && desc.length()) items[n++] = desc;
   if (weatherItems & WX_FEELS) items[n++] = labelled(TXT_WX_FEELS, weatherTempText(weatherFeelsC));
   if (weatherItems & WX_HUM) items[n++] = labelled(TXT_WX_HUM, String((int)weatherHum) + "%");
