@@ -752,11 +752,13 @@ class VfdWx extends WidgetBase {
         const w = this.wx, sn = v => (this.plus && v > 0 ? '+' : '') + v, l = [this.tempText()];
         const d = this.lang ? this.textEn : this.textRu;
         if (this.desc && d) l.push(d);
-        if (this.items & 2) l.push('ОЩ ' + this.tempText(w.feels));
-        if (this.items & 4) l.push('ВЛ ' + w.hum + '%');
-        if (this.items & 8) l.push('ВЕТ ' + w.wind + 'М/С');
-        if (this.items & 16) l.push('Д ' + w.press + 'ММ');
-        if ((this.items & 32) && w.fc) l.push(sn(w.fmin) + '..' + sn(w.fmax) + '°');
+        // drop the space after the label / the degree sign when 8 characters are not enough
+        const lb = (a, v) => (a + ' ' + v).length > 8 ? a + v : a + ' ' + v;
+        if (this.items & 2) l.push(lb('ОЩ', this.tempText(w.feels)));
+        if (this.items & 4) l.push(lb('ВЛ', w.hum + '%'));
+        if (this.items & 8) l.push(lb('ВЕТ', w.wind + 'М/С'));
+        if (this.items & 16) l.push(lb('Д', w.press + 'ММ'));
+        if ((this.items & 32) && w.fc) { const f = sn(w.fmin) + '..' + sn(w.fmax); l.push(f.length < 8 ? f + '°' : f); }
         return l;
     }
     // Same as Display_text(): short text is centred and held, long text

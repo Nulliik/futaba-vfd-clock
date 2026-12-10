@@ -734,7 +734,7 @@ void buildSettings(sets::Builder& b) {
     if (weatherEnabled && b.beginGroup("Как показывать")) {
       String wv = String(weatherShowEvery) + "\n" + weatherHoldMs + "\n" + weatherFmt + "\n" + (weatherPlus ? 1 : 0) + "\n" +
                   (weatherShowDesc ? 1 : 0) + "\n" + weatherLayout + "\n" + (weatherTemp.length() ? 1 : 0) + "\n" +
-                  weatherTempC + "\n" + weatherDesc + "\n" + weatherItems + "\n" + weatherLang + "\n" +
+                  weatherTempC + "\n" + weatherShortEn(weatherDesc) + "\n" + weatherItems + "\n" + weatherLang + "\n" +
                   weatherDescRu + "\n" + weatherFeelsC + "\n" + (int)weatherHum + "\n" + lroundf(weatherWind) + "\n" +
                   weatherPressMm + "\n" + (weatherFcValid ? 1 : 0) + "\n" + weatherFcMin + "\n" + weatherFcMax;
       BSON p;
