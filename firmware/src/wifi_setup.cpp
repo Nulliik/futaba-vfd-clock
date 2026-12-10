@@ -182,6 +182,7 @@ void loadPreferences() {
   weatherLayout = min<uint8_t>(weatherPrefs.getUChar("layout", 0), 1);
   weatherItems = weatherPrefs.getUChar("items", 0);
   weatherLang = min<uint8_t>(weatherPrefs.getUChar("lang", 0), 1);
+  weatherDescFull = weatherPrefs.getBool("desc_full", false);
   // the old firmware stored a placeholder key as default
   if (weatherApiKey == "YOUR_OPENWEATHERMAP_API_KEY") weatherApiKey = "";
 }

@@ -7,6 +7,40 @@
 #include "globals.h"
 #include "display.h"
 #include "lang.h"
+#include "vfd.h"
+
+struct WxText {
+  uint16_t from, to;
+  const char* text;
+};
+static const WxText WX_TEXTS[] = {TXT_WX_CONDITIONS};
+
+// Short display text for an OpenWeatherMap condition id, "" if not in the table.
+static const char* shortDesc(int id) {
+  for (const WxText& w : WX_TEXTS)
+    if (id >= w.from && id <= w.to) return w.text;
+  return "";
+}
+
+String weatherShortEn(const String& main) {
+  return main == "Thunderstorm" ? String("Storm") : main;   // the only OWM group over 8 letters
+}
+
+// Characters on the display (UTF-8 continuation bytes do not count).
+static size_t dispLen(const String& s) {
+  size_t n = 0;
+  for (size_t i = 0; i < s.length(); i++)
+    if (((uint8_t)s[i] & 0xC0) != 0x80) n++;
+  return n;
+}
+
+// "ВЕТ 12М/С" is 9 characters: drop the space after the label when it is too long.
+static String labelled(const char* label, const String& value) {
+  String s = String(label) + value;
+  if (dispLen(s) > DIGITS && s.length() && label[0] && label[strlen(label) - 1] == ' ')
+    s = String(label).substring(0, strlen(label) - 1) + value;
+  return s;
+}
 
 static const char* OWM_HOST = "api.openweathermap.org";
 
@@ -65,6 +99,7 @@ void fetchWeather() {
     filter["main"]["humidity"] = true;
     filter["main"]["pressure"] = true;
     filter["wind"]["speed"] = true;
+    filter["weather"][0]["id"] = true;
     filter["weather"][0]["main"] = true;
     filter["weather"][0]["description"] = true;
     JsonDocument doc;
@@ -74,12 +109,14 @@ void fetchWeather() {
       weatherTempC = t;
       weatherTemp = String(t) + "\xC2\xB0" "C";   // °C
       weatherDesc = doc["weather"][0]["main"] | "";
-      weatherDescRu = doc["weather"][0]["description"] | "";
+      weatherDescRuFull = doc["weather"][0]["description"] | "";
+      weatherDescRu = shortDesc(doc["weather"][0]["id"] | 0);
+      if (!weatherDescRu.length()) weatherDescRu = weatherDescRuFull;
       weatherFeelsC = lroundf(doc["main"]["feels_like"] | (float)t);
       weatherHum = doc["main"]["humidity"] | 0;
       weatherWind = doc["wind"]["speed"] | 0.0f;
       weatherPressMm = lroundf((doc["main"]["pressure"] | 0.0f) * 0.750062f);   // hPa -> mmHg
-      weatherStatus = weatherTemp + " " + (weatherDescRu.length() ? weatherDescRu : weatherDesc) + ", " +
+      weatherStatus = weatherTemp + " " + (weatherDescRuFull.length() ? weatherDescRuFull : weatherDesc) + ", " +
                       String((int)weatherHum) + "%, " + String(weatherWind, 1) + " м/с";
       Serial.printf("Weather: %s\n", weatherStatus.c_str());
     } else {
@@ -139,14 +176,19 @@ void queueWeather(int tempC) {
   String items[7];
   uint8_t n = 0;
   items[n++] = weatherTempText(tempC);
-  String desc = weatherLang == 0 ? weatherDescRu : weatherDesc;
+  String desc;   // short fits 8 characters, full is OWM's own text and may scroll
+  if (weatherLang == 1) desc = weatherDescFull ? weatherDesc : weatherShortEn(weatherDesc);
+  else desc = weatherDescFull ? weatherDescRuFull : weatherDescRu;
   if (weatherShowDesc && desc.length()) items[n++] = desc;
-  if (weatherItems & WX_FEELS) items[n++] = TXT_WX_FEELS + weatherTempText(weatherFeelsC);
-  if (weatherItems & WX_HUM) items[n++] = TXT_WX_HUM + String((int)weatherHum) + "%";
-  if (weatherItems & WX_WIND) items[n++] = TXT_WX_WIND + String(lroundf(weatherWind)) + TXT_WX_MS;
-  if (weatherItems & WX_PRESS) items[n++] = TXT_WX_PRESS + String(weatherPressMm) + TXT_WX_MM;
-  if ((weatherItems & WX_FORECAST) && weatherFcValid)
-    items[n++] = signedNum(weatherFcMin) + ".." + signedNum(weatherFcMax) + "\xC2\xB0";
+  if (weatherItems & WX_FEELS) items[n++] = labelled(TXT_WX_FEELS, weatherTempText(weatherFeelsC));
+  if (weatherItems & WX_HUM) items[n++] = labelled(TXT_WX_HUM, String((int)weatherHum) + "%");
+  if (weatherItems & WX_WIND) items[n++] = labelled(TXT_WX_WIND, String(lroundf(weatherWind)) + TXT_WX_MS);
+  if (weatherItems & WX_PRESS) items[n++] = labelled(TXT_WX_PRESS, String(weatherPressMm) + TXT_WX_MM);
+  if ((weatherItems & WX_FORECAST) && weatherFcValid) {
+    String fc = signedNum(weatherFcMin) + ".." + signedNum(weatherFcMax);
+    if (dispLen(fc) < DIGITS) fc += "\xC2\xB0";   // "+12..+18" without the degree sign
+    items[n++] = fc;
+  }
   if (weatherLayout == 1) {
     String line;
     for (uint8_t i = 0; i < n; i++) {
